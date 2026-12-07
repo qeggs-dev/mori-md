@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Mori 是一个安静的 Markdown 工作台：左边写，右边看，然后把它带走。"
+    />
+    <meta name="theme-color" content="#eef3fb" id="theme-color" />
+    <title>Mori · Markdown, quietly.</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/document.css" />
+    <link rel="stylesheet" href="./styles/app.css" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("mori.workspace.v1");
+          var preference = raw ? JSON.parse(raw).theme : "system";
+          var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme =
+            preference === "dark" || (preference !== "light" && dark) ? "dark" : "light";
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#050a13" : "#eef3fb");
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Mori 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 18V7l7 7 7-7v11"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="19" cy="6" r="1.5" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-word">Mori</span>
+          <span class="brand-tag">Markdown / Local</span>
+        </a>
+
+        <div class="toolbar">
+          <div class="segmented" id="view-switch" role="group" aria-label="视图">
+            <button type="button" data-view="edit">编辑</button>
+            <button type="button" id="view-split" data-view="split" class="is-active">
+              分栏
+            </button>
+            <button type="button" data-view="preview">预览</button>
+          </div>
+          <span class="toolbar-line" aria-hidden="true"></span>
+          <button
+            class="icon-button"
+            type="button"
+            id="theme-toggle"
+            aria-label="切换到深色主题"
+            title="切换主题"
+          >
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M19.2 14.4A7.7 7.7 0 0 1 9.6 4.8 7.7 7.7 0 1 0 19.2 14.4Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            class="export-trigger"
+            type="button"
+            id="export-trigger"
+            aria-expanded="false"
+            aria-controls="export-panel"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 15V4m0 0L7.8 8.2M12 4l4.2 4.2M5 15.2v3.1A1.7 1.7 0 0 0 6.7 20h10.6a1.7 1.7 0 0 0 1.7-1.7v-3.1"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>导出</span>
+          </button>
+        </div>
+      </header>
+
+      <div
+        class="export-popover"
+        id="export-panel"
+        role="dialog"
+        aria-label="导出"
+        hidden
+      >
+        <div class="export-head">
+          <span class="eyebrow">Export</span>
+          <button class="icon-button" type="button" id="export-close" aria-label="关闭导出面板">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="export-tabs" role="tablist" aria-label="导出格式">
+          <button
+            type="button"
+            id="export-tab-html"
+            data-tab="html"
+            role="tab"
+            aria-selected="true"
+            aria-controls="export-panel-html"
+            class="is-active"
+          >
+            HTML
+          </button>
+          <button
+            type="button"
+            id="export-tab-md"
+            data-tab="md"
+            role="tab"
+            aria-selected="false"
+            aria-controls="export-panel-md"
+            tabindex="-1"
+          >
+            Markdown
+          </button>
+          <button
+            type="button"
+            id="export-tab-image"
+            data-tab="image"
+            role="tab"
+            aria-selected="false"
+            aria-controls="export-panel-image"
+            tabindex="-1"
+          >
+            图片
+          </button>
+        </div>
+
+        <section id="export-panel-html" data-panel="html" role="tabpanel" aria-labelledby="export-tab-html">
+          <p class="export-note">一份自带排版与配色的完整网页，双击即可离线打开。</p>
+          <div class="export-actions">
+            <button class="btn btn-primary" type="button" data-export="html-download">
+              保存 .html
+            </button>
+            <button class="btn btn-ghost" type="button" data-export="html-copy">
+              复制代码
+            </button>
+          </div>
+        </section>
+
+        <section
+          id="export-panel-md"
+          data-panel="md"
+          role="tabpanel"
+          aria-labelledby="export-tab-md"
+          hidden
+        >
+          <p class="export-note">保留 Markdown 原文，不夹带样式，适合继续编辑或放进仓库。</p>
+          <div class="export-actions">
+            <button class="btn btn-primary" type="button" data-export="md-download">
+              保存 .md
+            </button>
+            <button class="btn btn-ghost" type="button" data-export="md-copy">
+              复制文本
+            </button>
+          </div>
+        </section>
+
+        <section
+          id="export-panel-image"
+          data-panel="image"
+          role="tabpanel"
+          aria-labelledby="export-tab-image"
+          hidden
+        >
+          <div class="format-switch" role="group" aria-label="图片格式">
+            <button type="button" data-format="png" class="is-active" aria-pressed="true">
+              <b>PNG</b>
+              <span>清晰无损</span>
+            </button>
+            <button type="button" data-format="jpeg" aria-pressed="false">
+              <b>JPEG</b>
+              <span>更小体积</span>
+            </button>
+            <button type="button" data-format="svg" aria-pressed="false">
+              <b>SVG</b>
+              <span>可缩放</span>
+            </button>
+          </div>
+          <p class="image-note" id="image-note">
+            <strong id="image-format-label">PNG</strong> · 860 px 宽 · 2× 清晰度 · 跟随当前主题
+          </p>
+          <div class="export-actions">
+            <button class="btn btn-primary" type="button" data-export="image-download">
+              保存图片
+            </button>
+            <button class="btn btn-ghost" type="button" data-export="image-copy">
+              复制图片
+            </button>
+          </div>
+        </section>
+
+        <div class="export-foot">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect
+              x="5"
+              y="10"
+              width="14"
+              height="10"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M8.5 10V7.5a3.5 3.5 0 1 1 7 0V10"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+          文件只在本机生成，不会上传。
+        </div>
+      </div>
+
+      <main class="workspace" id="workspace" data-view="split">
+        <section class="pane editor-pane" aria-label="Markdown 编辑区">
+          <div class="pane-head">
+            <div class="doc-heading">
+              <span class="eyebrow">Markdown</span>
+              <h1 class="doc-title" id="doc-title">未命名文稿</h1>
+            </div>
+            <div class="pane-meta">
+              <span class="save-state" id="save-state" data-state="saved">
+                <i aria-hidden="true"></i>
+                <span id="save-label">已自动保存</span>
+              </span>
+              <span class="doc-stats" id="doc-stats">0 字 · 1 行</span>
+            </div>
+          </div>
+          <div class="editor-body">
+            <textarea
+              id="editor"
+              aria-label="Markdown 编辑器"
+              placeholder="从这里开始写……"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              wrap="soft"
+            ></textarea>
+          </div>
+        </section>
+
+        <div
+          class="divider"
+          id="divider"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="调整编辑与预览宽度"
+          tabindex="0"
+        >
+          <span aria-hidden="true"></span>
+        </div>
+
+        <section class="pane preview-pane" aria-label="Markdown 预览区">
+          <div class="pane-head">
+            <div class="preview-label">
+              <span class="eyebrow">Preview</span>
+              <span class="live-dot" aria-hidden="true"></span>
+            </div>
+            <span class="reading-time" id="reading-time">空白页</span>
+          </div>
+          <div class="preview-scroll" id="preview-scroll">
+            <article class="markdown-body" id="preview" aria-label="Markdown 渲染结果"></article>
+            <div class="preview-empty" id="preview-empty" hidden>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M6 3.8h8.4L19 8.4v11.8H6V3.8Z"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M14 3.8v5h5M9 12h6M9 15.5h4.5"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <p>右边会看见你写下的东西。</p>
+              <span>从左边开始，或者在空白处粘贴一段 Markdown。</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <p style="padding: 24px; font-family: sans-serif">
+        Mori 需要 JavaScript 才能实时渲染 Markdown。请启用 JavaScript 后刷新页面。
+      </p>
+    </noscript>
+
+    <script src="./vendor/marked.umd.js"></script>
+    <script src="./vendor/purify.min.js"></script>
+    <script src="./vendor/html-to-image.js"></script>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,90 @@
+/* Generated from styles/theme.json by scripts/build-theme.mjs. Do not edit by hand. */
+/* Theme: mori-azure v1 */
+
+:root {
+  color-scheme: light;
+  --font-ui: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-display: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'Cascadia Code', 'SFMono-Regular', 'JetBrains Mono', 'Fira Code', Consolas, 'Liberation Mono', monospace;
+  --radius-xl: 28px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --topbar-height: 58px;
+  --content-max: 1360px;
+  --grid-size: 30px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --paper: #eef3fb;
+  --paper-deep: #e1e9f6;
+  --surface: rgba(255, 255, 255, 0.58);
+  --surface-strong: #f8fbff;
+  --surface-glass: rgba(247, 251, 255, 0.78);
+  --ink: #091223;
+  --ink-soft: #263a58;
+  --muted: #5f7088;
+  --faint: #8a99ad;
+  --line: rgba(30, 99, 240, 0.12);
+  --line-strong: rgba(30, 99, 240, 0.24);
+  --accent: #1e63f0;
+  --accent-ink: #174fc4;
+  --accent-soft: rgba(30, 99, 240, 0.1);
+  --accent-contrast: #f8fbff;
+  --accent-gradient: linear-gradient(135deg, #1e63f0 0%, #0bb7c8 100%);
+  --cyan: #0bb7c8;
+  --cyan-soft: rgba(11, 183, 200, 0.12);
+  --selection: rgba(30, 99, 240, 0.18);
+  --code-bg: #071324;
+  --code-head: #0b1b30;
+  --code-ink: #dceafe;
+  --code-muted: #819bc0;
+  --code-line: rgba(96, 165, 250, 0.18);
+  --glow-a: rgba(30, 99, 240, 0.18);
+  --glow-b: rgba(11, 183, 200, 0.13);
+  --grid-line: rgba(30, 99, 240, 0.055);
+  --shadow-soft: 0 18px 50px rgba(16, 43, 88, 0.08);
+  --shadow-float: 0 24px 70px rgba(12, 32, 70, 0.18), 0 2px 8px rgba(12, 32, 70, 0.06);
+  --shadow-topbar: 0 10px 34px rgba(16, 43, 88, 0.08);
+  --topbar-highlight: rgba(255, 255, 255, 0.72);
+  --code-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --image-shadow: 0 10px 30px rgba(12, 32, 70, 0.14);
+  --toast-shadow: 0 12px 34px rgba(7, 21, 48, 0.28);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #050a13;
+  --paper-deep: #0a1322;
+  --surface: rgba(10, 20, 36, 0.62);
+  --surface-strong: #0b1526;
+  --surface-glass: rgba(7, 15, 28, 0.8);
+  --ink: #e4eefc;
+  --ink-soft: #aec1da;
+  --muted: #7d90aa;
+  --faint: #5b6e88;
+  --line: rgba(96, 165, 250, 0.14);
+  --line-strong: rgba(96, 165, 250, 0.26);
+  --accent: #5b9dff;
+  --accent-ink: #82b6ff;
+  --accent-soft: rgba(91, 157, 255, 0.14);
+  --accent-contrast: #04101f;
+  --accent-gradient: linear-gradient(135deg, #2f7cf6 0%, #36d6d0 100%);
+  --cyan: #4de1e8;
+  --cyan-soft: rgba(77, 225, 232, 0.12);
+  --selection: rgba(91, 157, 255, 0.24);
+  --code-bg: #06101d;
+  --code-head: #0a1829;
+  --code-ink: #dbeafe;
+  --code-muted: #7f9bc4;
+  --code-line: rgba(96, 165, 250, 0.2);
+  --glow-a: rgba(30, 99, 240, 0.28);
+  --glow-b: rgba(20, 184, 166, 0.18);
+  --grid-line: rgba(96, 165, 250, 0.055);
+  --shadow-soft: 0 20px 60px rgba(0, 0, 0, 0.38);
+  --shadow-float: 0 28px 80px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.3);
+  --shadow-topbar: 0 12px 40px rgba(0, 0, 0, 0.4);
+  --topbar-highlight: rgba(255, 255, 255, 0.08);
+  --code-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --image-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --toast-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
