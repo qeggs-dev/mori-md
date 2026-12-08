@@ -2,7 +2,7 @@
 
 ## 单一来源
 
-所有颜色、字体、圆角、阴影、网格与动效 token 都在：
+所有颜色、字体、圆角、阴影、网格、语法高亮与动效 token 都在：
 
 ```
 styles/theme.json
@@ -75,5 +75,6 @@ npm run theme:check
 - `accent` / `accent-ink` / `accent-gradient`
 - `cyan` / `glow-a` / `glow-b`
 - `grid-line` / `grid-size`
+- `syntax-*`（编辑区 Markdown 高亮）与 `code-syntax-*`（代码块高亮）
 
 其余阴影与线条会跟随这些基础值逐渐调整。

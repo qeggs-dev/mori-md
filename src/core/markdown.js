@@ -82,7 +82,7 @@ function enhanceTables(root, document) {
   });
 }
 
-function enhanceCodeBlocks(root, document) {
+function enhanceCodeBlocks(root, document, hljs) {
   root.querySelectorAll('pre > code').forEach(function (code) {
     const pre = code.parentElement;
     if (!pre || pre.parentElement.classList.contains('code-block')) return;
@@ -113,6 +113,24 @@ function enhanceCodeBlocks(root, document) {
     pre.replaceWith(wrapper);
     wrapper.append(bar, pre);
     pre.setAttribute('tabindex', '0');
+
+    if (
+      hljs &&
+      language &&
+      typeof hljs.highlight === 'function' &&
+      (!hljs.getLanguage || hljs.getLanguage(language))
+    ) {
+      try {
+        const source = code.textContent || '';
+        code.innerHTML = hljs.highlight(source, {
+          language: language,
+          ignoreIllegals: true,
+        }).value;
+        code.classList.add('hljs');
+      } catch (error) {
+        /* keep plain code when the grammar fails */
+      }
+    }
   });
 }
 
@@ -126,12 +144,12 @@ function enhanceTaskLists(root) {
   });
 }
 
-export function enhanceMarkdown(root, document) {
+export function enhanceMarkdown(root, document, hljs) {
   cleanStyles(root);
   enhanceLinks(root);
   enhanceImages(root);
   enhanceTables(root, document);
-  enhanceCodeBlocks(root, document);
+  enhanceCodeBlocks(root, document, hljs);
   enhanceTaskLists(root);
 
   const nextSlug = createSlugger();
@@ -143,6 +161,7 @@ export function enhanceMarkdown(root, document) {
 export function createMarkdownRenderer(options) {
   const marked = options.marked;
   const DOMPurify = options.DOMPurify;
+  const hljs = options.hljs;
   const document = options.document;
 
   if (!marked || typeof marked.parse !== 'function') {
@@ -162,7 +181,7 @@ export function createMarkdownRenderer(options) {
     const clean = String(DOMPurify.sanitize(String(raw), SANITIZE_CONFIG));
     const container = document.createElement('div');
     container.innerHTML = clean;
-    enhanceMarkdown(container, document);
+    enhanceMarkdown(container, document, hljs);
     return container;
   };
 }

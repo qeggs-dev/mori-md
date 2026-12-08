@@ -12,7 +12,8 @@
     "preview",
     "static-site",
     "github-pages",
-    "export"
+    "export",
+    "syntax-highlighting"
   ],
   "scripts": {
     "serve": "node scripts/serve.js",

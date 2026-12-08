@@ -1,3 +1,4 @@
+import { highlightMarkdown } from '../core/markdown-highlight.js';
 import { indentSelection, insertLink, wrapSelection } from '../core/editor-actions.js';
 
 const TICK = String.fromCharCode(96);
@@ -5,8 +6,16 @@ const INDENT = '  ';
 
 export function createEditor(options) {
   const textarea = options.textarea;
+  const highlightElement = options.highlightElement;
+  const highlighter = options.highlighter;
   const onChange = options.onChange || function () {};
   const onSave = options.onSave || function () {};
+
+  function renderHighlight() {
+    if (!highlightElement) return;
+    highlightElement.innerHTML = highlightMarkdown(highlighter, textarea.value);
+    highlightElement.scrollTop = textarea.scrollTop;
+  }
 
   function applyEdit(result) {
     textarea.value = result.text;
@@ -92,18 +101,27 @@ export function createEditor(options) {
   }
 
   textarea.addEventListener('input', function () {
+    renderHighlight();
     onChange(textarea.value);
   });
+  textarea.addEventListener('scroll', function () {
+    if (highlightElement) highlightElement.scrollTop = textarea.scrollTop;
+  }, { passive: true });
   textarea.addEventListener('keydown', handleKeydown);
+
+  renderHighlight();
 
   return {
     setValue: function (value, notify) {
       textarea.value = String(value == null ? '' : value);
+      renderHighlight();
       if (notify !== false) {
         textarea.dispatchEvent(new Event('input', { bubbles: true }));
       }
     },
-    refresh: function () {},
+    refresh: function () {
+      renderHighlight();
+    },
     focus: function () {
       textarea.focus();
       const end = textarea.value.length;

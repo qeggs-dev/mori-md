@@ -37,6 +37,7 @@ const FORMAT_NOTES = {
 const refs = {
   workspace: document.getElementById('workspace'),
   editor: document.getElementById('editor'),
+  editorHighlight: document.getElementById('editor-highlight'),
   docTitle: document.getElementById('doc-title'),
   docStats: document.getElementById('doc-stats'),
   saveState: document.getElementById('save-state'),
@@ -84,6 +85,7 @@ try {
 const renderer = createMarkdownRenderer({
   marked: window.marked,
   DOMPurify: window.DOMPurify,
+  hljs: window.hljs,
   document: document,
 });
 
@@ -127,6 +129,8 @@ const exportPanel = createExportPanel({
 
 const editor = createEditor({
   textarea: refs.editor,
+  highlightElement: refs.editorHighlight,
+  highlighter: window.hljs,
   onChange: function (value) {
     state.markdown = value;
     updateDocumentMeta(value);

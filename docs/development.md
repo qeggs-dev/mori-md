@@ -9,10 +9,10 @@ styles/tokens.css       由 theme.json 生成
 styles/document.css     Markdown 阅读样式 / 导出网页样式
 styles/app.css          应用外壳、编辑器、预览、导出面板
 src/app.js              状态、主题、视图、事件接线
-src/core/               document、theme、theme-config、markdown、editor 等纯逻辑
+src/core/               document、theme、theme-config、markdown、markdown-highlight、editor 等纯逻辑
 src/features/           editor、preview、export、export-panel
 src/default-document.js 示例文稿
-vendor/                 marked、DOMPurify、html-to-image 及许可证
+vendor/                 marked、DOMPurify、highlight.js、html-to-image 及许可证
 scripts/serve.js        零依赖静态服务器
 scripts/build-theme.mjs JSON → CSS token 生成器
 scripts/verify.mjs      无头浏览器验收脚本（可选）

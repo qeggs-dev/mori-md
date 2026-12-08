@@ -177,6 +177,29 @@ function initialProbe() {
     codeBlocks: document.querySelectorAll('.code-block').length,
     tableWraps: document.querySelectorAll('.table-wrap').length,
     taskItems: document.querySelectorAll('.task-list-item').length,
+    hljs: typeof window.hljs !== 'undefined',
+    editorHighlightMatches:
+      document.querySelector('#editor-highlight').textContent ===
+      document.querySelector('#editor').value,
+    editorHighlightSections: document.querySelectorAll('#editor-highlight .hljs-section').length,
+    codeHighlightTokens: document.querySelectorAll('.code-block .hljs-keyword').length,
+  };
+}
+
+function viewProbe() {
+  var workspace = document.querySelector('#workspace');
+  var editor = document.querySelector('.editor-pane');
+  var preview = document.querySelector('.preview-pane');
+  var divider = document.querySelector('.divider');
+  var wsRect = workspace.getBoundingClientRect();
+  return {
+    view: workspace.dataset.view,
+    workspaceWidth: Math.round(wsRect.width),
+    editorDisplay: getComputedStyle(editor).display,
+    previewDisplay: getComputedStyle(preview).display,
+    dividerDisplay: getComputedStyle(divider).display,
+    editorWidth: Math.round(editor.getBoundingClientRect().width),
+    previewWidth: Math.round(preview.getBoundingClientRect().width),
   };
 }
 
@@ -242,6 +265,7 @@ async function htmlProbe() {
     hasStyle: html.indexOf('.markdown-body') !== -1,
     hasArticle: html.indexOf('<article class="markdown-body">') !== -1,
     hasTitle: html.indexOf('写作') !== -1,
+    hasCodeHighlight: html.indexOf('hljs-keyword') !== -1,
     length: html.length,
   };
 }
@@ -262,11 +286,20 @@ function editedProbe() {
     heading: preview.querySelector('h1') ? preview.querySelector('h1').textContent : '',
     strong: preview.querySelector('strong') ? preview.querySelector('strong').textContent : '',
     code: preview.querySelector('p code') ? preview.querySelector('p code').textContent : '',
+    editorHighlightMatches:
+      document.querySelector('#editor-highlight').textContent ===
+      document.querySelector('#editor').value,
+    editorHighlightSections: document.querySelectorAll('#editor-highlight .hljs-section').length,
   };
 }
 
 function clickPreview() {
   document.querySelector('[data-view="preview"]').click();
+  return true;
+}
+
+function clickEdit() {
+  document.querySelector('[data-view="edit"]').click();
   return true;
 }
 
@@ -362,6 +395,10 @@ try {
   check(initial.codeBlocks >= 1, 'code block was not enhanced');
   check(initial.tableWraps >= 1, 'table was not wrapped');
   check(initial.taskItems >= 2, 'task list items were not enhanced');
+  check(initial.hljs, 'highlight.js was not loaded');
+  check(initial.editorHighlightMatches, 'editor highlight overlay does not match the textarea');
+  check(initial.editorHighlightSections >= 1, 'Markdown headings were not highlighted in the editor');
+  check(initial.codeHighlightTokens >= 1, 'fenced code was not syntax-highlighted');
 
   await cdp.evaluate("window.__mori.setTheme('light'); true");
   await sleep(260);
@@ -407,6 +444,7 @@ try {
   check(htmlResult.hasStyle, 'standalone HTML did not embed CSS');
   check(htmlResult.hasArticle, 'standalone HTML article missing');
   check(htmlResult.hasTitle, 'standalone HTML lost the document title');
+  check(htmlResult.hasCodeHighlight, 'standalone HTML lost code highlighting');
   check(htmlResult.length > 10000, 'standalone HTML looks too small');
 
   await cdp.evaluate('(' + editProbe.toString() + ')()');
@@ -417,19 +455,40 @@ try {
   check(edited.heading === '测试标题', 'edited heading did not render');
   check(edited.strong === '加粗', 'bold text did not render');
   check(edited.code === '代码', 'inline code did not render');
+  check(edited.editorHighlightMatches, 'editor highlight did not follow the edit');
+  check(edited.editorHighlightSections >= 1, 'edited heading was not highlighted');
 
   await cdp.evaluate('(' + clickPreview.toString() + ')()');
-  await sleep(120);
+  await sleep(160);
+  const previewLayout = await cdp.evaluate('(' + viewProbe.toString() + ')()');
+  console.log('preview layout:', JSON.stringify(previewLayout));
+  check(previewLayout.view === 'preview', 'preview view mode failed');
+  check(previewLayout.editorDisplay === 'none', 'preview mode did not hide the editor');
+  check(previewLayout.dividerDisplay === 'none', 'preview mode kept the split divider');
   check(
-    (await cdp.evaluate("document.querySelector('#workspace').dataset.view")) === 'preview',
-    'preview view mode failed',
+    previewLayout.previewWidth >= previewLayout.workspaceWidth - 4,
+    'preview pane did not fill the workspace',
   );
+
+  await cdp.evaluate('(' + clickEdit.toString() + ')()');
+  await sleep(160);
+  const editLayout = await cdp.evaluate('(' + viewProbe.toString() + ')()');
+  console.log('edit layout:', JSON.stringify(editLayout));
+  check(editLayout.view === 'edit', 'edit view mode failed');
+  check(editLayout.previewDisplay === 'none', 'edit mode did not hide the preview');
+  check(editLayout.dividerDisplay === 'none', 'edit mode kept the split divider');
+  check(
+    editLayout.editorWidth >= editLayout.workspaceWidth - 4,
+    'editor pane did not fill the workspace',
+  );
+
   await cdp.evaluate('(' + clickSplit.toString() + ')()');
-  await sleep(120);
-  check(
-    (await cdp.evaluate("document.querySelector('#workspace').dataset.view")) === 'split',
-    'split view mode failed',
-  );
+  await sleep(160);
+  const splitLayout = await cdp.evaluate('(' + viewProbe.toString() + ')()');
+  console.log('split layout:', JSON.stringify(splitLayout));
+  check(splitLayout.view === 'split', 'split view mode failed');
+  check(splitLayout.editorWidth > 100 && splitLayout.previewWidth > 100, 'split panes collapsed');
+  check(splitLayout.dividerDisplay !== 'none', 'split divider is missing');
 
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: 390,

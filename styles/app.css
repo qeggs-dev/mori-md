@@ -327,6 +327,19 @@ a {
   background: transparent;
 }
 
+/* Single-pane modes collapse the split grid so the chosen pane uses the full workspace. */
+.workspace[data-view="edit"],
+.workspace[data-view="preview"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace[data-view="edit"] .preview-pane,
+.workspace[data-view="preview"] .editor-pane,
+.workspace[data-view="edit"] .divider,
+.workspace[data-view="preview"] .divider {
+  display: none;
+}
+
 .pane-head {
   display: flex;
   align-items: center;
@@ -423,7 +436,28 @@ a {
   overflow: hidden;
 }
 
+.editor-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 22px 34px 90px 26px;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-feature-settings: "liga" 0;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 #editor {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -434,7 +468,8 @@ a {
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ink);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   caret-color: var(--accent);
   font-family: var(--font-mono);
   font-size: 13.5px;
@@ -442,6 +477,7 @@ a {
   line-height: 24px;
   overflow-wrap: anywhere;
   resize: none;
+  scrollbar-gutter: stable;
   tab-size: 2;
   white-space: pre-wrap;
   word-break: break-word;
@@ -449,6 +485,70 @@ a {
 
 #editor::placeholder {
   color: var(--faint);
+  -webkit-text-fill-color: var(--faint);
+}
+
+#editor::selection {
+  background: var(--selection);
+  color: transparent;
+}
+
+.editor-highlight .hljs-comment,
+.editor-highlight .hljs-quote {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+.editor-highlight .hljs-keyword,
+.editor-highlight .hljs-selector-tag,
+.editor-highlight .hljs-literal,
+.editor-highlight .hljs-section {
+  color: var(--syntax-keyword);
+  font-weight: 650;
+}
+
+.editor-highlight .hljs-string,
+.editor-highlight .hljs-attr,
+.editor-highlight .hljs-template-tag {
+  color: var(--syntax-string);
+}
+
+.editor-highlight .hljs-number,
+.editor-highlight .hljs-symbol,
+.editor-highlight .hljs-bullet {
+  color: var(--syntax-number);
+}
+
+.editor-highlight .hljs-title,
+.editor-highlight .hljs-function {
+  color: var(--syntax-title);
+}
+
+.editor-highlight .hljs-variable,
+.editor-highlight .hljs-params {
+  color: var(--syntax-variable);
+}
+
+.editor-highlight .hljs-meta,
+.editor-highlight .hljs-link {
+  color: var(--syntax-meta);
+}
+
+.editor-highlight .hljs-code {
+  padding: 0 0.12em;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.editor-highlight .hljs-strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.editor-highlight .hljs-emphasis {
+  color: var(--ink-soft);
+  font-style: italic;
 }
 
 #editor:focus-visible {
@@ -998,6 +1098,11 @@ body.is-resizing {
 
   #editor {
     padding: 18px 18px 74px;
+    font-size: 13px;
+  }
+
+  .editor-highlight {
+    padding: 18px 26px 74px 18px;
     font-size: 13px;
   }
 
