@@ -174,6 +174,25 @@ export function createFormatToolbar(options) {
     const selection = editor.getSelection();
     const value = textarea.value;
 
+    if (command === 'undo' || command === 'redo') {
+      const before = textarea.value;
+      textarea.focus();
+      let handled = false;
+      try {
+        handled = document.execCommand(command);
+      } catch (error) {
+        handled = false;
+      }
+      if (!handled && textarea.value === before) {
+        notify(command === 'undo' ? '没有可撤销的操作' : '没有可重做的操作', 'info');
+      } else {
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      updateState();
+      closeMenu(false);
+      return;
+    }
+
     if (command === 'selectAll') {
       textarea.focus();
       textarea.select();
@@ -253,10 +272,15 @@ export function createFormatToolbar(options) {
   }
 
   toolbar.addEventListener('mousedown', function (event) {
-    if (event.target.closest('[data-format-action]')) event.preventDefault();
+    if (event.target.closest('[data-format-action], [data-edit-command]')) event.preventDefault();
   });
 
   toolbar.addEventListener('click', function (event) {
+    const command = event.target.closest('[data-edit-command]');
+    if (command) {
+      runEditCommand(command.getAttribute('data-edit-command'));
+      return;
+    }
     const button = event.target.closest('[data-format-action]');
     if (!button) return;
     runAction(button.getAttribute('data-format-action'), button);

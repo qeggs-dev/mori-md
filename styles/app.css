@@ -320,6 +320,8 @@ a {
 }
 
 .editor-pane {
+  container-type: inline-size;
+  container-name: editor;
   background: color-mix(in srgb, var(--surface-strong) 34%, transparent);
 }
 
@@ -561,10 +563,10 @@ a {
   display: flex;
   align-items: center;
   gap: 4px;
+  row-gap: 3px;
   min-height: 38px;
   flex: none;
   padding: 4px 12px;
-  overflow-x: auto;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface-strong) 28%, transparent);
 }
@@ -639,6 +641,20 @@ a {
   letter-spacing: 0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@container editor (max-width: 660px) {
+  .format-bar {
+    flex-wrap: wrap;
+  }
+
+  .format-status {
+    max-width: none;
+    flex-basis: 100%;
+    margin-left: 0;
+    padding: 3px 2px 1px;
+    border-top: 1px solid var(--line);
+  }
 }
 
 /* Context menu */

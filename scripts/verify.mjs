@@ -187,6 +187,7 @@ function initialProbe() {
     formatStatus: document.querySelector('#format-status').textContent,
     sourceBlocks: preview.querySelectorAll('[data-source-start]').length,
     syncPressed: document.querySelector('#sync-toggle').getAttribute('aria-pressed'),
+    historyButtons: document.querySelectorAll('#format-bar [data-edit-command="undo"], #format-bar [data-edit-command="redo"]').length,
   };
 }
 
@@ -407,6 +408,7 @@ try {
   check(initial.formatStatus.includes('行'), 'cursor status is missing');
   check(initial.sourceBlocks >= 1, 'preview blocks are missing source offsets');
   check(initial.syncPressed === 'true', 'sync scroll is not enabled by default');
+  check(initial.historyButtons === 2, 'undo / redo buttons are missing');
 
   await cdp.evaluate("window.__mori.setTheme('light'); true");
   await sleep(260);

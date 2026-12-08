@@ -267,6 +267,11 @@
           </div>
           <div class="format-bar" id="format-bar" role="toolbar" aria-label="Markdown 格式">
             <div class="format-group">
+              <button type="button" data-edit-command="undo" title="撤销 (Ctrl+Z)" aria-label="撤销">↶</button>
+              <button type="button" data-edit-command="redo" title="重做 (Ctrl+Y)" aria-label="重做">↷</button>
+            </div>
+            <span class="format-divider" aria-hidden="true"></span>
+            <div class="format-group">
               <button type="button" data-format-action="heading1" title="一级标题" aria-pressed="false">H1</button>
               <button type="button" data-format-action="heading2" title="二级标题" aria-pressed="false">H2</button>
               <button type="button" data-format-action="heading3" title="三级标题" aria-pressed="false">H3</button>
@@ -364,6 +369,9 @@
     </div>
 
     <div class="context-menu" id="context-menu" role="menu" aria-label="格式操作" hidden>
+      <button type="button" role="menuitem" data-edit-command="undo"><span>撤销</span><kbd>Ctrl+Z</kbd></button>
+      <button type="button" role="menuitem" data-edit-command="redo"><span>重做</span><kbd>Ctrl+Y</kbd></button>
+      <div class="context-sep" role="separator"></div>
       <button type="button" role="menuitem" data-edit-command="copy"><span>复制</span><kbd>Ctrl+C</kbd></button>
       <button type="button" role="menuitem" data-edit-command="cut"><span>剪切</span><kbd>Ctrl+X</kbd></button>
       <button type="button" role="menuitem" data-edit-command="paste"><span>粘贴</span><kbd>Ctrl+V</kbd></button>

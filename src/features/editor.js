@@ -1,5 +1,6 @@
 import { highlightMarkdown } from '../core/markdown-highlight.js';
 import { indentSelection, insertLink, wrapSelection } from '../core/editor-actions.js';
+import { diffEdit } from '../core/text-diff.js';
 
 const TICK = String.fromCharCode(96);
 const INDENT = '  ';
@@ -18,10 +19,45 @@ export function createEditor(options) {
     highlightElement.scrollTop = textarea.scrollTop;
   }
 
-  function applyEdit(result) {
-    textarea.value = result.text;
-    textarea.setSelectionRange(result.selectionStart, result.selectionEnd);
+  function applyResult(result) {
+    if (!result) return;
+    const before = textarea.value;
+    const after = String(result.text == null ? '' : result.text);
+    const patch = diffEdit(before, after);
+    const selectionStart = result.selectionStart;
+    const selectionEnd = result.selectionEnd;
+
+    textarea.focus();
+    if (patch.start === patch.end && patch.insert.length === 0) {
+      textarea.setSelectionRange(selectionStart, selectionEnd);
+      return;
+    }
+
+    textarea.setSelectionRange(patch.start, patch.end);
+    let changed = false;
+    try {
+      changed =
+        patch.insert.length > 0
+          ? document.execCommand('insertText', false, patch.insert)
+          : document.execCommand('delete');
+    } catch (error) {
+      changed = false;
+    }
+
+    if (!changed && textarea.value !== after) {
+      if (textarea.value === before) {
+        textarea.setRangeText(patch.insert, patch.start, patch.end, 'end');
+      } else {
+        textarea.value = after;
+      }
+    }
+
+    textarea.setSelectionRange(selectionStart, selectionEnd);
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function applyEdit(result) {
+    applyResult(result);
   }
 
   function handleKeydown(event) {
@@ -124,13 +160,7 @@ export function createEditor(options) {
         textarea.dispatchEvent(new Event('input', { bubbles: true }));
       }
     },
-    applyResult: function (result) {
-      if (!result) return;
-      textarea.value = result.text;
-      textarea.setSelectionRange(result.selectionStart, result.selectionEnd);
-      textarea.dispatchEvent(new Event('input', { bubbles: true }));
-      textarea.focus();
-    },
+    applyResult: applyResult,
     getSelection: function () {
       return { start: textarea.selectionStart, end: textarea.selectionEnd };
     },

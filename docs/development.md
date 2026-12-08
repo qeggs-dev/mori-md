@@ -9,7 +9,7 @@ styles/tokens.css       由 theme.json 生成
 styles/document.css     Markdown 阅读样式 / 导出网页样式
 styles/app.css          应用外壳、编辑器、预览、导出面板
 src/app.js              状态、主题、视图、事件接线
-src/core/               document、theme、markdown、markdown-highlight、format-actions、source-map 等纯逻辑
+src/core/               document、theme、markdown、markdown-highlight、format-actions、source-map、text-diff 等纯逻辑
 src/features/           editor、preview、export、export-panel、format-toolbar
 src/ui/                 toast、html-warning
 src/default-document.js 示例文稿
