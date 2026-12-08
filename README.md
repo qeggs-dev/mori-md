@@ -2,6 +2,8 @@
 
 一个偏蓝色调、轻量极简的静态 Markdown 工作台。左边写，右边看，然后把结果带走。
 
+**在线预览：** https://qeggs-dev.github.io/mori-md/
+
 ![Mori 浅色界面](screenshots/light.png)
 
 ![Mori 深色界面](screenshots/dark.png)
