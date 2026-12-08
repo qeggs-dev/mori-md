@@ -17,7 +17,9 @@ import { createEditor } from './features/editor.js';
 import { createPreview } from './features/preview.js';
 import { copyText, createExporter } from './features/export.js';
 import { createExportPanel } from './features/export-panel.js';
+import { createFormatToolbar } from './features/format-toolbar.js';
 import { createToast } from './ui/toast.js';
+import { createHtmlWarning } from './ui/html-warning.js';
 import { formatBytes } from './core/image.js';
 
 const DEFAULTS = {
@@ -26,6 +28,7 @@ const DEFAULTS = {
   view: 'split',
   split: 50,
   imageFormat: 'png',
+  syncScroll: true,
 };
 
 const FORMAT_NOTES = {
@@ -43,7 +46,9 @@ const refs = {
   saveState: document.getElementById('save-state'),
   saveLabel: document.getElementById('save-label'),
   preview: document.getElementById('preview'),
+  previewScroll: document.getElementById('preview-scroll'),
   previewEmpty: document.getElementById('preview-empty'),
+  syncToggle: document.getElementById('sync-toggle'),
   readingTime: document.getElementById('reading-time'),
   viewSwitch: document.getElementById('view-switch'),
   themeToggle: document.getElementById('theme-toggle'),
@@ -54,6 +59,14 @@ const refs = {
   exportClose: document.getElementById('export-close'),
   imageNote: document.getElementById('image-note'),
   imageFormatLabel: document.getElementById('image-format-label'),
+  formatBar: document.getElementById('format-bar'),
+  formatStatus: document.getElementById('format-status'),
+  contextMenu: document.getElementById('context-menu'),
+  htmlWarning: document.getElementById('html-warning'),
+  htmlWarningNever: document.getElementById('html-warning-never'),
+  htmlWarningContinue: document.getElementById('html-warning-continue'),
+  htmlWarningCancel: document.getElementById('html-warning-cancel'),
+  htmlWarningClose: document.getElementById('html-warning-close'),
   toast: document.getElementById('toast'),
 };
 
@@ -82,6 +95,15 @@ try {
   }
 }
 
+const htmlWarning = createHtmlWarning({
+  dialog: refs.htmlWarning,
+  storage: storage,
+  never: refs.htmlWarningNever,
+  continueButton: refs.htmlWarningContinue,
+  cancelButton: refs.htmlWarningCancel,
+  closeButton: refs.htmlWarningClose,
+});
+
 const renderer = createMarkdownRenderer({
   marked: window.marked,
   DOMPurify: window.DOMPurify,
@@ -91,6 +113,7 @@ const renderer = createMarkdownRenderer({
 
 const preview = createPreview({
   element: refs.preview,
+  scrollElement: refs.previewScroll,
   emptyElement: refs.previewEmpty,
   readingElement: refs.readingTime,
   renderer: renderer,
@@ -131,6 +154,9 @@ const editor = createEditor({
   textarea: refs.editor,
   highlightElement: refs.editorHighlight,
   highlighter: window.hljs,
+  onCursorChange: function () {
+    syncPreviewToCursor();
+  },
   onChange: function (value) {
     state.markdown = value;
     updateDocumentMeta(value);
@@ -141,6 +167,18 @@ const editor = createEditor({
     const ok = flushSave();
     notify(ok ? '已保存到本地' : '浏览器存储不可用', ok ? 'info' : 'error');
   },
+});
+
+const formatToolbar = createFormatToolbar({
+  toolbar: refs.formatBar,
+  contextMenu: refs.contextMenu,
+  statusElement: refs.formatStatus,
+  editor: editor,
+  textarea: refs.editor,
+  requestHtml: function () {
+    return htmlWarning.ask();
+  },
+  notify: notify,
 });
 
 let saveTimer = 0;
@@ -178,10 +216,25 @@ function updateDocumentMeta(markdown) {
   document.title = title + ' · Mori';
 }
 
+function syncPreviewToCursor() {
+  if (!state.syncScroll) return;
+  if (refs.workspace.dataset.view === 'edit') return;
+  preview.scrollToSource(refs.editor.selectionStart);
+}
+
+function applySyncState() {
+  const enabled = state.syncScroll !== false;
+  refs.syncToggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+  refs.syncToggle.title = enabled
+    ? '同步预览到光标位置（点击关闭）'
+    : '同步已关闭（点击开启）';
+}
+
 function schedulePreview(markdown) {
   window.clearTimeout(previewTimer);
   previewTimer = window.setTimeout(function () {
     preview.render(markdown);
+    syncPreviewToCursor();
   }, 42);
 }
 
@@ -216,6 +269,9 @@ function applyView() {
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
+  if (view !== 'edit' && state.syncScroll) {
+    window.requestAnimationFrame(syncPreviewToCursor);
+  }
 }
 
 function setView(view, persist) {
@@ -307,6 +363,13 @@ refs.viewSwitch.addEventListener('click', function (event) {
   const button = event.target.closest('button[data-view]');
   if (!button) return;
   setView(button.dataset.view);
+});
+
+refs.syncToggle.addEventListener('click', function () {
+  state.syncScroll = !state.syncScroll;
+  applySyncState();
+  scheduleSave();
+  if (state.syncScroll) syncPreviewToCursor();
 });
 
 refs.exportTrigger.setAttribute('aria-expanded', 'false');
@@ -413,11 +476,15 @@ document.addEventListener('visibilitychange', function () {
 applyTheme(state.theme, false);
 applySplit(state.split);
 applyView();
+applySyncState();
 updateImageNote(state.imageFormat);
 exportPanel.setFormat(state.imageFormat, false);
 editor.setValue(state.markdown, false);
+refs.editor.setSelectionRange(0, 0);
 updateDocumentMeta(state.markdown);
+formatToolbar.updateState();
 preview.render(state.markdown);
+syncPreviewToCursor();
 setSaveState(storage ? 'saved' : 'error');
 
 window.__mori = {
@@ -430,6 +497,7 @@ window.__mori = {
       effectiveView: refs.workspace.dataset.view,
       split: state.split,
       imageFormat: exportPanel.getFormat(),
+      syncScroll: state.syncScroll,
       storage: Boolean(storage),
     };
   },
@@ -463,6 +531,7 @@ window.__mori = {
   getStats: function () {
     return documentStats(editor.getValue());
   },
+  syncPreview: syncPreviewToCursor,
   getDemo: function () {
     return DEFAULT_MARKDOWN;
   },

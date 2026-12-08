@@ -49,10 +49,11 @@ test('normalizes stored state and ignores invalid values', () => {
     imageFormat: 'png',
   };
   const state = normalizeState(
-    { markdown: '# Hi', theme: 'sepia', view: 'preview', split: 10, imageFormat: 'gif' },
+    { markdown: '# Hi', theme: 'sepia', view: 'preview', split: 10, imageFormat: 'gif', syncScroll: false },
     defaults,
   );
   assert.equal(state.markdown, '# Hi');
+  assert.equal(state.syncScroll, false);
   assert.equal(state.theme, 'system');
   assert.equal(state.view, 'preview');
   assert.equal(state.split, 24);

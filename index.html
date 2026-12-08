@@ -265,6 +265,33 @@
               <span class="doc-stats" id="doc-stats">0 字 · 1 行</span>
             </div>
           </div>
+          <div class="format-bar" id="format-bar" role="toolbar" aria-label="Markdown 格式">
+            <div class="format-group">
+              <button type="button" data-format-action="heading1" title="一级标题" aria-pressed="false">H1</button>
+              <button type="button" data-format-action="heading2" title="二级标题" aria-pressed="false">H2</button>
+              <button type="button" data-format-action="heading3" title="三级标题" aria-pressed="false">H3</button>
+            </div>
+            <span class="format-divider" aria-hidden="true"></span>
+            <div class="format-group">
+              <button type="button" data-format-action="bold" title="加粗 (Ctrl/Cmd+B)" aria-pressed="false"><strong>B</strong></button>
+              <button type="button" data-format-action="italic" title="斜体 (Ctrl/Cmd+I)" aria-pressed="false"><em>I</em></button>
+              <button type="button" data-format-action="strike" title="删除线" aria-pressed="false"><s>S</s></button>
+              <button type="button" data-format-action="underline" data-html="true" title="下划线（需要内嵌 HTML）" aria-pressed="false"><u>U</u></button>
+              <button type="button" data-format-action="highlight" data-html="true" title="高亮（需要内嵌 HTML）" aria-pressed="false"><mark>H</mark></button>
+              <button type="button" data-format-action="inlineCode" title="行内代码" aria-pressed="false">&lt;/&gt;</button>
+              <button type="button" data-format-action="link" title="插入链接" aria-pressed="false">LINK</button>
+            </div>
+            <span class="format-divider" aria-hidden="true"></span>
+            <div class="format-group">
+              <button type="button" data-format-action="quote" title="引用" aria-pressed="false">&gt;</button>
+              <button type="button" data-format-action="unorderedList" title="无序列表" aria-pressed="false">•</button>
+              <button type="button" data-format-action="orderedList" title="有序列表" aria-pressed="false">1.</button>
+              <button type="button" data-format-action="taskList" title="任务清单" aria-pressed="false">☑</button>
+              <button type="button" data-format-action="codeBlock" title="代码块" aria-pressed="false">{ }</button>
+              <button type="button" data-format-action="horizontalRule" title="分隔线" aria-pressed="false">—</button>
+            </div>
+            <span class="format-status" id="format-status">正文 · 第 1 行，第 1 列</span>
+          </div>
           <div class="editor-body">
             <pre class="editor-highlight" id="editor-highlight" aria-hidden="true"></pre>
             <textarea
@@ -297,7 +324,19 @@
               <span class="eyebrow">Preview</span>
               <span class="live-dot" aria-hidden="true"></span>
             </div>
-            <span class="reading-time" id="reading-time">空白页</span>
+            <div class="preview-meta">
+              <button
+                class="sync-toggle"
+                type="button"
+                id="sync-toggle"
+                aria-pressed="true"
+                title="同步预览到光标位置"
+              >
+                <span class="sync-mark" aria-hidden="true"></span>
+                同步
+              </button>
+              <span class="reading-time" id="reading-time">空白页</span>
+            </div>
           </div>
           <div class="preview-scroll" id="preview-scroll">
             <article class="markdown-body" id="preview" aria-label="Markdown 渲染结果"></article>
@@ -323,6 +362,55 @@
         </section>
       </main>
     </div>
+
+    <div class="context-menu" id="context-menu" role="menu" aria-label="格式操作" hidden>
+      <button type="button" role="menuitem" data-edit-command="copy"><span>复制</span><kbd>Ctrl+C</kbd></button>
+      <button type="button" role="menuitem" data-edit-command="cut"><span>剪切</span><kbd>Ctrl+X</kbd></button>
+      <button type="button" role="menuitem" data-edit-command="paste"><span>粘贴</span><kbd>Ctrl+V</kbd></button>
+      <button type="button" role="menuitem" data-edit-command="selectAll"><span>全选</span><kbd>Ctrl+A</kbd></button>
+      <div class="context-sep" role="separator"></div>
+      <button type="button" role="menuitem" data-format-action="bold"><span>加粗</span><kbd>Ctrl+B</kbd></button>
+      <button type="button" role="menuitem" data-format-action="italic"><span>斜体</span><kbd>Ctrl+I</kbd></button>
+      <button type="button" role="menuitem" data-format-action="strike"><span>删除线</span></button>
+      <button type="button" role="menuitem" data-format-action="underline" data-html="true"><span>下划线</span><kbd>HTML</kbd></button>
+      <button type="button" role="menuitem" data-format-action="highlight" data-html="true"><span>高亮</span><kbd>HTML</kbd></button>
+      <button type="button" role="menuitem" data-format-action="inlineCode"><span>行内代码</span></button>
+      <div class="context-sep" role="separator"></div>
+      <button type="button" role="menuitem" data-format-action="heading1"><span>标题 1</span></button>
+      <button type="button" role="menuitem" data-format-action="quote"><span>引用</span></button>
+      <button type="button" role="menuitem" data-format-action="unorderedList"><span>无序列表</span></button>
+      <button type="button" role="menuitem" data-format-action="orderedList"><span>有序列表</span></button>
+      <button type="button" role="menuitem" data-format-action="taskList"><span>任务清单</span></button>
+      <div class="context-sep" role="separator"></div>
+      <button type="button" role="menuitem" data-format-action="codeBlock"><span>代码块</span></button>
+      <button type="button" role="menuitem" data-format-action="link"><span>插入链接</span></button>
+      <button type="button" role="menuitem" data-format-action="horizontalRule"><span>分隔线</span></button>
+    </div>
+
+    <dialog class="html-dialog" id="html-warning" aria-labelledby="html-warning-title">
+      <div class="html-dialog-head">
+        <span class="eyebrow">Inline HTML</span>
+        <button class="icon-button" type="button" id="html-warning-close" aria-label="关闭提示">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <h2 id="html-warning-title">这个格式需要内嵌 HTML</h2>
+      <p>
+        Markdown 没有下划线 / 高亮的标准语法。Mori 会插入
+        <code>&lt;u&gt;…&lt;/u&gt;</code> 或 <code>&lt;mark&gt;…&lt;/mark&gt;</code>
+        内嵌 HTML；导出的 HTML / 图片会正常保留。
+      </p>
+      <label class="html-never">
+        <input type="checkbox" id="html-warning-never" />
+        <span>以后不再弹出这个提示</span>
+      </label>
+      <div class="html-dialog-actions">
+        <button class="btn btn-ghost" type="button" id="html-warning-cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="html-warning-continue">插入 HTML</button>
+      </div>
+    </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

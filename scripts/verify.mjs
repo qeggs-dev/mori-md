@@ -183,6 +183,10 @@ function initialProbe() {
       document.querySelector('#editor').value,
     editorHighlightSections: document.querySelectorAll('#editor-highlight .hljs-section').length,
     codeHighlightTokens: document.querySelectorAll('.code-block .hljs-keyword').length,
+    formatButtons: document.querySelectorAll('#format-bar [data-format-action]').length,
+    formatStatus: document.querySelector('#format-status').textContent,
+    sourceBlocks: preview.querySelectorAll('[data-source-start]').length,
+    syncPressed: document.querySelector('#sync-toggle').getAttribute('aria-pressed'),
   };
 }
 
@@ -399,6 +403,10 @@ try {
   check(initial.editorHighlightMatches, 'editor highlight overlay does not match the textarea');
   check(initial.editorHighlightSections >= 1, 'Markdown headings were not highlighted in the editor');
   check(initial.codeHighlightTokens >= 1, 'fenced code was not syntax-highlighted');
+  check(initial.formatButtons >= 12, 'formatting toolbar is missing');
+  check(initial.formatStatus.includes('行'), 'cursor status is missing');
+  check(initial.sourceBlocks >= 1, 'preview blocks are missing source offsets');
+  check(initial.syncPressed === 'true', 'sync scroll is not enabled by default');
 
   await cdp.evaluate("window.__mori.setTheme('light'); true");
   await sleep(260);

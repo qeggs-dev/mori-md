@@ -9,6 +9,7 @@ export function createEditor(options) {
   const highlightElement = options.highlightElement;
   const highlighter = options.highlighter;
   const onChange = options.onChange || function () {};
+  const onCursorChange = options.onCursorChange || function () {};
   const onSave = options.onSave || function () {};
 
   function renderHighlight() {
@@ -103,10 +104,14 @@ export function createEditor(options) {
   textarea.addEventListener('input', function () {
     renderHighlight();
     onChange(textarea.value);
+    onCursorChange();
   });
   textarea.addEventListener('scroll', function () {
     if (highlightElement) highlightElement.scrollTop = textarea.scrollTop;
   }, { passive: true });
+  textarea.addEventListener('click', onCursorChange);
+  textarea.addEventListener('keyup', onCursorChange);
+  textarea.addEventListener('select', onCursorChange);
   textarea.addEventListener('keydown', handleKeydown);
 
   renderHighlight();
@@ -118,6 +123,16 @@ export function createEditor(options) {
       if (notify !== false) {
         textarea.dispatchEvent(new Event('input', { bubbles: true }));
       }
+    },
+    applyResult: function (result) {
+      if (!result) return;
+      textarea.value = result.text;
+      textarea.setSelectionRange(result.selectionStart, result.selectionEnd);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      textarea.focus();
+    },
+    getSelection: function () {
+      return { start: textarea.selectionStart, end: textarea.selectionEnd };
     },
     refresh: function () {
       renderHighlight();

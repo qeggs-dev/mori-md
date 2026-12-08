@@ -52,6 +52,7 @@ export function normalizeState(raw, defaults) {
   if (THEME_NAMES.includes(raw.theme)) state.theme = raw.theme;
   if (VIEW_MODES.includes(raw.view)) state.view = raw.view;
   if (IMAGE_FORMAT_NAMES.includes(raw.imageFormat)) state.imageFormat = raw.imageFormat;
+  if (typeof raw.syncScroll === 'boolean') state.syncScroll = raw.syncScroll;
   if (Number.isFinite(raw.split)) state.split = clampSplit(raw.split);
   return state;
 }

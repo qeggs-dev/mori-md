@@ -1,8 +1,10 @@
+import { assignSourceOffsets } from './source-map.js';
+
 const SANITIZE_CONFIG = {
   USE_PROFILES: { html: true },
   FORBID_TAGS: ['style', 'iframe', 'object', 'embed', 'form', 'base', 'link', 'meta'],
   FORBID_ATTR: ['formaction', 'xlink:href', 'action', 'method'],
-  ADD_ATTR: ['target', 'rel', 'loading', 'decoding'],
+  ADD_ATTR: ['target', 'rel', 'loading', 'decoding', 'data-source-start', 'data-source-end'],
   ALLOW_DATA_ATTR: false,
   KEEP_CONTENT: true,
 };
@@ -171,10 +173,43 @@ export function createMarkdownRenderer(options) {
     throw new Error('HTML 清理器未加载');
   }
 
+  const blockTypes = ['heading', 'paragraph', 'list', 'blockquote', 'code', 'table', 'hr'];
+
   return function renderMarkdown(source) {
     const input = String(source == null ? '' : source);
-    const raw = marked.parse(input, {
-      async: false,
+    const tokens = assignSourceOffsets(
+      marked.lexer(input, {
+        gfm: true,
+        breaks: false,
+      }),
+    );
+    const renderer = new marked.Renderer();
+
+    for (const type of blockTypes) {
+      const original = renderer[type].bind(renderer);
+      renderer[type] = function renderBlock(token) {
+        const html = original(token);
+        if (
+          token &&
+          Number.isFinite(token.sourceStart) &&
+          Number.isFinite(token.sourceEnd) &&
+          typeof html === 'string'
+        ) {
+          return html.replace(
+            /^<([a-zA-Z][\w-]*)/,
+            '<$1 data-source-start="' +
+              token.sourceStart +
+              '" data-source-end="' +
+              token.sourceEnd +
+              '"',
+          );
+        }
+        return html;
+      };
+    }
+
+    const raw = marked.parser(tokens, {
+      renderer: renderer,
       gfm: true,
       breaks: false,
     });

@@ -451,6 +451,12 @@
   color: var(--ink);
 }
 
+.markdown-body u {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
 .markdown-body details {
   margin: 1.4em 0;
   padding: 0.8em 1em;
