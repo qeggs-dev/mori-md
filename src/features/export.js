@@ -170,6 +170,9 @@ export function createExporter(options) {
   }
 
   function buildHtml() {
+    const standalone =
+      typeof options.getStandaloneHtml === 'function' ? options.getStandaloneHtml() : null;
+    if (standalone) return Promise.resolve(standalone);
     return loadDocumentCss().then(function (css) {
       const config = options.getThemeConfig ? options.getThemeConfig() : null;
       const override = themeOverrideCss(config);

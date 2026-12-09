@@ -10,9 +10,11 @@ export function createExportPanel(options) {
   let activeTab = 'html';
   let format = options.initialFormat || 'png';
   let lastFocus = null;
+  let mode = 'markdown';
 
   function setTab(name, focus) {
-    if (!tabs.some(function (tab) { return tab.dataset.tab === name; })) {
+    const requested = tabs.find(function (tab) { return tab.dataset.tab === name; });
+    if (!requested || requested.hidden) {
       name = 'html';
     }
 
@@ -46,6 +48,19 @@ export function createExportPanel(options) {
     });
 
     if (notify !== false) onFormatChange(name);
+  }
+
+  function setMode(next) {
+    mode = next === 'html' ? 'html' : 'markdown';
+    const hiddenInHtml = mode === 'html';
+    tabs.forEach(function (tab) {
+      if (tab.dataset.tab === 'md' || tab.dataset.tab === 'markdown' || tab.dataset.tab === 'image') {
+        tab.hidden = hiddenInHtml;
+      }
+    });
+    if (hiddenInHtml && (activeTab === 'md' || activeTab === 'markdown' || activeTab === 'image')) {
+      setTab('html', false);
+    }
   }
 
   function open(tab) {
@@ -100,17 +115,18 @@ export function createExportPanel(options) {
       return;
     }
 
-    const current = tabs.indexOf(document.activeElement);
+    const visibleTabs = tabs.filter(function (tab) { return !tab.hidden; });
+    const current = visibleTabs.indexOf(document.activeElement);
     if (current === -1) return;
     event.preventDefault();
 
     let next = current;
-    if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
-    if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+    if (event.key === 'ArrowRight') next = (current + 1) % visibleTabs.length;
+    if (event.key === 'ArrowLeft') next = (current - 1 + visibleTabs.length) % visibleTabs.length;
     if (event.key === 'Home') next = 0;
-    if (event.key === 'End') next = tabs.length - 1;
+    if (event.key === 'End') next = visibleTabs.length - 1;
 
-    setTab(tabs[next].dataset.tab, true);
+    setTab(visibleTabs[next].dataset.tab, true);
   });
 
   document.addEventListener('pointerdown', function (event) {
@@ -134,6 +150,7 @@ export function createExportPanel(options) {
     close: close,
     toggle: toggle,
     setTab: setTab,
+    setMode: setMode,
     setFormat: setFormat,
     getFormat: function () { return format; },
     getActiveTab: function () { return activeTab; },

@@ -76,5 +76,6 @@ npm run theme:check
 - `cyan` / `glow-a` / `glow-b`
 - `grid-line` / `grid-size`
 - `syntax-*`（编辑区 Markdown 高亮）与 `code-syntax-*`（代码块高亮）
+- `html-*`（HTML 白纸模式的亮橙色、纸张与文字）
 
 其余阴影与线条会跟随这些基础值逐渐调整。

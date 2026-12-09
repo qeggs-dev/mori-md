@@ -13,7 +13,9 @@
     "static-site",
     "github-pages",
     "export",
-    "syntax-highlighting"
+    "syntax-highlighting",
+    "wysiwyg",
+    "html-editor"
   ],
   "scripts": {
     "serve": "node scripts/serve.js",

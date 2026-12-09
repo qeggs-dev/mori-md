@@ -4,12 +4,13 @@ export function createHtmlWarning(options) {
   const dialog = options.dialog;
   const storage = options.storage;
   const never = options.never;
+  const storageKey = options.key || HTML_WARNING_KEY;
   let dismissed = false;
   let pendingPromise = null;
   let pendingResolve = null;
 
   try {
-    dismissed = Boolean(storage && storage.getItem(HTML_WARNING_KEY) === '1');
+    dismissed = Boolean(storage && storage.getItem(storageKey) === '1');
   } catch (error) {
     dismissed = false;
   }
@@ -27,7 +28,7 @@ export function createHtmlWarning(options) {
     if (never.checked) {
       dismissed = true;
       try {
-        if (storage) storage.setItem(HTML_WARNING_KEY, '1');
+        if (storage) storage.setItem(storageKey, '1');
       } catch (error) {
         /* storage can be unavailable */
       }

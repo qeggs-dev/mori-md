@@ -8,9 +8,12 @@
 
 ![Mori 深色界面](screenshots/dark.png)
 
+![HTML 白纸模式](screenshots/html-mode.png)
+
 ## 特性
 
 - 左写右看，实时渲染，支持 GFM 表格、任务清单、代码块与链接。
+- 点击左上角 Logo 在 Markdown 与 HTML 白纸模式之间切换；HTML 模式使用亮橙色关键色，支持 Word 式格式、拖入内容和 CSS / JS 嵌入。
 - 编辑区 Markdown 语法高亮，围栏代码块按语言高亮。
 - 顶栏工具栏 + 右键菜单：标题、粗体、斜体、删除线、代码、引用、列表、任务、链接、分隔线等。
 - 工具栏和右键菜单插入的格式、列表、HTML 都进入浏览器原生编辑历史，支持撤销 / 重做（Ctrl+Z / Ctrl+Y）。

@@ -35,7 +35,14 @@
   <body>
     <div class="app">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="Mori 首页">
+        <button
+          class="brand"
+          type="button"
+          id="brand-toggle"
+          aria-label="切换 Markdown / HTML 模式"
+          aria-pressed="false"
+          title="点击切换 Markdown / HTML 模式"
+        >
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <path
@@ -49,8 +56,8 @@
             </svg>
           </span>
           <span class="brand-word">Mori</span>
-          <span class="brand-tag">Markdown / Local</span>
-        </a>
+          <span class="brand-tag" id="mode-tag">Markdown / Local</span>
+        </button>
 
         <div class="toolbar">
           <div class="segmented" id="view-switch" role="group" aria-label="视图">
@@ -366,6 +373,114 @@
           </div>
         </section>
       </main>
+
+      <main class="html-workspace" id="html-workspace" hidden>
+        <div class="html-ribbon" id="html-toolbar" role="toolbar" aria-label="HTML 文档格式">
+          <div class="html-ribbon-row">
+            <div class="html-tool-group">
+              <button type="button" data-html-command="undo" title="撤销 (Ctrl+Z)" aria-label="撤销">↶</button>
+              <button type="button" data-html-command="redo" title="重做 (Ctrl+Y)" aria-label="重做">↷</button>
+            </div>
+            <span class="html-divider" aria-hidden="true"></span>
+            <div class="html-tool-group">
+              <button type="button" data-html-action="cut" title="剪切" aria-label="剪切">剪切</button>
+              <button type="button" data-html-action="copy" title="复制" aria-label="复制">复制</button>
+              <button type="button" data-html-action="paste" title="粘贴" aria-label="粘贴">粘贴</button>
+              <button type="button" data-html-command="selectAll" title="全选" aria-label="全选">全选</button>
+            </div>
+            <span class="html-divider" aria-hidden="true"></span>
+            <label class="html-select">
+              <span>样式</span>
+              <select id="html-block" aria-label="段落样式">
+                <option value="p">正文</option>
+                <option value="h1">标题 1</option>
+                <option value="h2">标题 2</option>
+                <option value="h3">标题 3</option>
+                <option value="blockquote">引用</option>
+                <option value="pre">代码</option>
+              </select>
+            </label>
+            <label class="html-select">
+              <span>字体</span>
+              <select id="html-font" aria-label="字体">
+                <option value="Segoe UI">无衬线</option>
+                <option value="Georgia">衬线</option>
+                <option value="Microsoft YaHei">微软雅黑</option>
+                <option value="Cascadia Code">等宽</option>
+              </select>
+            </label>
+            <label class="html-select">
+              <span>字号</span>
+              <select id="html-size" aria-label="字号">
+                <option value="1">小</option>
+                <option value="2">较小</option>
+                <option value="3" selected>正文</option>
+                <option value="4">较大</option>
+                <option value="5">大</option>
+                <option value="6">很大</option>
+                <option value="7">特大</option>
+              </select>
+            </label>
+            <div class="html-tool-group">
+              <button type="button" data-html-command="bold" data-html-state="bold" title="加粗 (Ctrl+B)" aria-label="加粗"><strong>B</strong></button>
+              <button type="button" data-html-command="italic" data-html-state="italic" title="斜体 (Ctrl+I)" aria-label="斜体"><em>I</em></button>
+              <button type="button" data-html-command="underline" data-html-state="underline" title="下划线 (Ctrl+U)" aria-label="下划线"><u>U</u></button>
+              <button type="button" data-html-command="strikeThrough" data-html-state="strikeThrough" title="删除线" aria-label="删除线"><s>S</s></button>
+              <button type="button" data-html-command="superscript" data-html-state="superscript" title="上标" aria-label="上标">x²</button>
+              <button type="button" data-html-command="subscript" data-html-state="subscript" title="下标" aria-label="下标">x₂</button>
+            </div>
+            <label class="html-color" title="文字颜色">
+              <span>A</span>
+              <input type="color" id="html-color" value="#241b12" aria-label="文字颜色" />
+            </label>
+            <label class="html-color" title="高亮颜色">
+              <span class="html-color-mark">H</span>
+              <input type="color" id="html-highlight" value="#ffb800" aria-label="高亮颜色" />
+            </label>
+            <button type="button" class="html-text-button" data-html-command="removeFormat" title="清除格式">清除</button>
+          </div>
+          <div class="html-ribbon-row">
+            <div class="html-tool-group">
+              <button type="button" data-html-command="justifyLeft" data-html-state="justifyLeft" title="左对齐" aria-label="左对齐">左</button>
+              <button type="button" data-html-command="justifyCenter" data-html-state="justifyCenter" title="居中" aria-label="居中">中</button>
+              <button type="button" data-html-command="justifyRight" data-html-state="justifyRight" title="右对齐" aria-label="右对齐">右</button>
+              <button type="button" data-html-command="justifyFull" data-html-state="justifyFull" title="两端对齐" aria-label="两端对齐">全</button>
+            </div>
+            <span class="html-divider" aria-hidden="true"></span>
+            <div class="html-tool-group">
+              <button type="button" data-html-command="insertUnorderedList" data-html-state="insertUnorderedList" title="项目符号" aria-label="项目符号">•</button>
+              <button type="button" data-html-command="insertOrderedList" data-html-state="insertOrderedList" title="编号" aria-label="编号">1.</button>
+              <button type="button" data-html-command="outdent" title="减少缩进" aria-label="减少缩进">⇤</button>
+              <button type="button" data-html-command="indent" title="增加缩进" aria-label="增加缩进">⇥</button>
+            </div>
+            <span class="html-divider" aria-hidden="true"></span>
+            <div class="html-tool-group">
+              <button type="button" data-html-action="link" title="插入链接" aria-label="插入链接">LINK</button>
+              <button type="button" data-html-action="image" title="插入图片" aria-label="插入图片">图片</button>
+              <button type="button" data-html-action="table" title="插入 3×3 表格" aria-label="插入表格">表格</button>
+              <button type="button" data-html-command="insertHorizontalRule" title="分隔线" aria-label="分隔线">—</button>
+            </div>
+            <button type="button" class="html-embed-button" data-html-action="embed" title="嵌入 CSS / JS">
+              <span aria-hidden="true">&lt;/&gt;</span> CSS / JS
+            </button>
+            <span class="html-status" id="html-status">HTML · 0 字</span>
+            <button type="button" class="html-preview-button" id="html-preview-toggle" aria-pressed="false">
+              运行
+            </button>
+          </div>
+        </div>
+        <div class="html-stage">
+          <div class="html-paper" id="html-paper" aria-label="HTML 白纸编辑区"></div>
+          <iframe
+            class="html-preview"
+            id="html-preview"
+            title="HTML 运行预览"
+            sandbox="allow-scripts"
+            hidden
+          ></iframe>
+        </div>
+        <input type="file" id="html-image-input" accept="image/*" hidden />
+      </main>
     </div>
 
     <div class="context-menu" id="context-menu" role="menu" aria-label="格式操作" hidden>
@@ -417,6 +532,58 @@
       <div class="html-dialog-actions">
         <button class="btn btn-ghost" type="button" id="html-warning-cancel">取消</button>
         <button class="btn btn-primary" type="button" id="html-warning-continue">插入 HTML</button>
+      </div>
+    </dialog>
+
+    <dialog class="html-dialog html-embed-dialog" id="html-embed" aria-labelledby="html-embed-title">
+      <div class="html-dialog-head">
+        <span class="eyebrow">CSS / JS</span>
+        <button class="icon-button" type="button" id="html-embed-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <h2 id="html-embed-title">给纸面加一点规则</h2>
+      <p class="html-embed-note">
+        CSS 会立即应用到编辑区；JavaScript 只在「运行」预览的隔离 iframe 中执行，不会影响 Mori 本身。
+      </p>
+      <div class="html-embed-grid">
+        <label class="html-embed-field">
+          <span>CSS</span>
+          <textarea id="html-embed-css" spellcheck="false" placeholder=".sheet h1 { letter-spacing: -0.04em; }"></textarea>
+        </label>
+        <label class="html-embed-field">
+          <span>JavaScript</span>
+          <textarea id="html-embed-js" spellcheck="false" placeholder="document.querySelector('.sheet h1').addEventListener('click', () => alert('Hi'));"></textarea>
+        </label>
+      </div>
+      <div class="html-dialog-actions">
+        <button class="btn btn-ghost" type="button" id="html-embed-cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="html-embed-save">应用</button>
+      </div>
+    </dialog>
+
+    <dialog class="html-dialog" id="html-run-warning" aria-labelledby="html-run-title">
+      <div class="html-dialog-head">
+        <span class="eyebrow">Sandbox</span>
+        <button class="icon-button" type="button" id="html-run-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <h2 id="html-run-title">运行内嵌 JavaScript？</h2>
+      <p>
+        脚本会在一个不允许访问 Mori 页面的沙箱 iframe 中执行。只运行你信任的代码；脚本仍可能访问网络。
+      </p>
+      <label class="html-never">
+        <input type="checkbox" id="html-run-never" />
+        <span>以后不再提醒</span>
+      </label>
+      <div class="html-dialog-actions">
+        <button class="btn btn-ghost" type="button" id="html-run-cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="html-run-continue">运行</button>
       </div>
     </dialog>
 

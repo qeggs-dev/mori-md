@@ -53,6 +53,10 @@ export function normalizeState(raw, defaults) {
   if (VIEW_MODES.includes(raw.view)) state.view = raw.view;
   if (IMAGE_FORMAT_NAMES.includes(raw.imageFormat)) state.imageFormat = raw.imageFormat;
   if (typeof raw.syncScroll === 'boolean') state.syncScroll = raw.syncScroll;
+  if (raw.mode === 'html' || raw.mode === 'markdown') state.mode = raw.mode;
+  if (typeof raw.htmlContent === 'string') state.htmlContent = raw.htmlContent.slice(0, 500000);
+  if (typeof raw.htmlCss === 'string') state.htmlCss = raw.htmlCss.slice(0, 200000);
+  if (typeof raw.htmlJs === 'string') state.htmlJs = raw.htmlJs.slice(0, 200000);
   if (Number.isFinite(raw.split)) state.split = clampSplit(raw.split);
   return state;
 }

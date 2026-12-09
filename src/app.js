@@ -18,8 +18,10 @@ import { createPreview } from './features/preview.js';
 import { copyText, createExporter } from './features/export.js';
 import { createExportPanel } from './features/export-panel.js';
 import { createFormatToolbar } from './features/format-toolbar.js';
+import { createHtmlMode } from './features/html-mode.js';
 import { createToast } from './ui/toast.js';
 import { createHtmlWarning } from './ui/html-warning.js';
+import { DEFAULT_HTML_CONTENT } from './core/html-document.js';
 import { formatBytes } from './core/image.js';
 
 const DEFAULTS = {
@@ -29,6 +31,10 @@ const DEFAULTS = {
   split: 50,
   imageFormat: 'png',
   syncScroll: true,
+  mode: 'markdown',
+  htmlContent: DEFAULT_HTML_CONTENT,
+  htmlCss: '',
+  htmlJs: '',
 };
 
 const FORMAT_NOTES = {
@@ -38,6 +44,8 @@ const FORMAT_NOTES = {
 };
 
 const refs = {
+  brandToggle: document.getElementById('brand-toggle'),
+  modeTag: document.getElementById('mode-tag'),
   workspace: document.getElementById('workspace'),
   editor: document.getElementById('editor'),
   editorHighlight: document.getElementById('editor-highlight'),
@@ -67,6 +75,24 @@ const refs = {
   htmlWarningContinue: document.getElementById('html-warning-continue'),
   htmlWarningCancel: document.getElementById('html-warning-cancel'),
   htmlWarningClose: document.getElementById('html-warning-close'),
+  htmlWorkspace: document.getElementById('html-workspace'),
+  htmlToolbar: document.getElementById('html-toolbar'),
+  htmlPaper: document.getElementById('html-paper'),
+  htmlPreview: document.getElementById('html-preview'),
+  htmlStatus: document.getElementById('html-status'),
+  htmlPreviewToggle: document.getElementById('html-preview-toggle'),
+  htmlImageInput: document.getElementById('html-image-input'),
+  htmlEmbed: document.getElementById('html-embed'),
+  htmlEmbedCss: document.getElementById('html-embed-css'),
+  htmlEmbedJs: document.getElementById('html-embed-js'),
+  htmlEmbedClose: document.getElementById('html-embed-close'),
+  htmlEmbedCancel: document.getElementById('html-embed-cancel'),
+  htmlEmbedSave: document.getElementById('html-embed-save'),
+  htmlRunWarning: document.getElementById('html-run-warning'),
+  htmlRunNever: document.getElementById('html-run-never'),
+  htmlRunContinue: document.getElementById('html-run-continue'),
+  htmlRunCancel: document.getElementById('html-run-cancel'),
+  htmlRunClose: document.getElementById('html-run-close'),
   toast: document.getElementById('toast'),
 };
 
@@ -104,6 +130,43 @@ const htmlWarning = createHtmlWarning({
   closeButton: refs.htmlWarningClose,
 });
 
+const runWarning = createHtmlWarning({
+  dialog: refs.htmlRunWarning,
+  storage: storage,
+  never: refs.htmlRunNever,
+  continueButton: refs.htmlRunContinue,
+  cancelButton: refs.htmlRunCancel,
+  closeButton: refs.htmlRunClose,
+  key: 'mori.html-run-warning.v1',
+});
+
+const htmlMode = createHtmlMode({
+  root: refs.htmlWorkspace,
+  host: refs.htmlPaper,
+  toolbar: refs.htmlToolbar,
+  status: refs.htmlStatus,
+  previewFrame: refs.htmlPreview,
+  previewToggle: refs.htmlPreviewToggle,
+  imageInput: refs.htmlImageInput,
+  embedDialog: refs.htmlEmbed,
+  embedCss: refs.htmlEmbedCss,
+  embedJs: refs.htmlEmbedJs,
+  notify: notify,
+  requestRun: function () {
+    return runWarning.ask();
+  },
+  initialContent: state.htmlContent,
+  initialCss: state.htmlCss,
+  initialJs: state.htmlJs,
+  onChange: function (value) {
+    state.htmlContent = value.content;
+    state.htmlCss = value.css;
+    state.htmlJs = value.js;
+    updateHtmlMeta(value.title);
+    scheduleSave();
+  },
+});
+
 const renderer = createMarkdownRenderer({
   marked: window.marked,
   DOMPurify: window.DOMPurify,
@@ -124,7 +187,10 @@ const exporter = createExporter({
   window: window,
   preview: preview,
   getTitle: function () {
-    return deriveDocumentTitle(refs.editor.value);
+    return state.mode === 'html' ? htmlMode.getTitle() : deriveDocumentTitle(refs.editor.value);
+  },
+  getStandaloneHtml: function () {
+    return state.mode === 'html' ? htmlMode.buildStandalone() : null;
   },
   getMarkdown: function () {
     return refs.editor.value;
@@ -194,7 +260,13 @@ function setSaveState(kind) {
 
 function flushSave() {
   window.clearTimeout(saveTimer);
-  state.markdown = refs.editor.value;
+  if (state.mode === 'html') {
+    state.htmlContent = htmlMode.getContent();
+    state.htmlCss = htmlMode.getCss();
+    state.htmlJs = htmlMode.getJs();
+  } else {
+    state.markdown = refs.editor.value;
+  }
   const ok = writeStoredState(storage, STORAGE_KEY, state);
   setSaveState(ok ? 'saved' : 'error');
   return ok;
@@ -213,7 +285,37 @@ function updateDocumentMeta(markdown) {
   refs.docTitle.title = title;
   refs.docStats.textContent =
     formatNumber(stats.glyphs) + ' 字 · ' + formatNumber(stats.lines) + ' 行';
-  document.title = title + ' · Mori';
+  if (state.mode !== 'html') document.title = title + ' · Mori';
+}
+
+function updateHtmlMeta(title) {
+  const name = title || (htmlMode ? htmlMode.getTitle() : '未命名文稿');
+  if (state.mode === 'html') document.title = name + ' · Mori · HTML';
+}
+
+function applyMode(mode, persist) {
+  const next = mode === 'html' ? 'html' : 'markdown';
+  const isHtml = next === 'html';
+  state.mode = next;
+  document.documentElement.dataset.mode = next;
+  refs.workspace.hidden = isHtml;
+  refs.htmlWorkspace.hidden = !isHtml;
+  refs.brandToggle.setAttribute('aria-pressed', isHtml ? 'true' : 'false');
+  refs.brandToggle.title = isHtml
+    ? '切换到 Markdown 模式'
+    : '切换到 HTML 白纸模式';
+  refs.modeTag.textContent = isHtml ? 'HTML / Canvas' : 'Markdown / Local';
+  exportPanel.setMode(next);
+
+  if (isHtml) {
+    updateHtmlMeta();
+    htmlMode.focus();
+  } else {
+    htmlMode.suspend();
+    updateDocumentMeta(state.markdown);
+  }
+
+  if (persist !== false) scheduleSave();
 }
 
 function syncPreviewToCursor() {
@@ -355,6 +457,10 @@ async function runExportAction(action, button) {
   }
 }
 
+refs.brandToggle.addEventListener('click', function () {
+  applyMode(state.mode === 'html' ? 'markdown' : 'html');
+});
+
 refs.themeToggle.addEventListener('click', function () {
   applyTheme(toggledTheme(resolvedTheme), true);
 });
@@ -477,6 +583,7 @@ applyTheme(state.theme, false);
 applySplit(state.split);
 applyView();
 applySyncState();
+applyMode(state.mode, false);
 updateImageNote(state.imageFormat);
 exportPanel.setFormat(state.imageFormat, false);
 editor.setValue(state.markdown, false);
@@ -498,6 +605,10 @@ window.__mori = {
       split: state.split,
       imageFormat: exportPanel.getFormat(),
       syncScroll: state.syncScroll,
+      mode: state.mode,
+      htmlContent: state.htmlContent,
+      htmlCss: state.htmlCss,
+      htmlJs: state.htmlJs,
       storage: Boolean(storage),
     };
   },
@@ -532,6 +643,10 @@ window.__mori = {
     return documentStats(editor.getValue());
   },
   syncPreview: syncPreviewToCursor,
+  setMode: applyMode,
+  getHtmlMode: function () {
+    return htmlMode;
+  },
   getDemo: function () {
     return DEFAULT_MARKDOWN;
   },
