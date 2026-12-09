@@ -1,5 +1,10 @@
 import { assignSourceOffsets } from './source-map.js';
 
+export const MARKDOWN_OPTIONS = {
+  gfm: true,
+  breaks: true,
+};
+
 const SANITIZE_CONFIG = {
   USE_PROFILES: { html: true },
   FORBID_TAGS: ['style', 'iframe', 'object', 'embed', 'form', 'base', 'link', 'meta'],
@@ -177,12 +182,7 @@ export function createMarkdownRenderer(options) {
 
   return function renderMarkdown(source) {
     const input = String(source == null ? '' : source);
-    const tokens = assignSourceOffsets(
-      marked.lexer(input, {
-        gfm: true,
-        breaks: false,
-      }),
-    );
+    const tokens = assignSourceOffsets(marked.lexer(input, MARKDOWN_OPTIONS));
     const renderer = new marked.Renderer();
 
     for (const type of blockTypes) {
@@ -209,9 +209,8 @@ export function createMarkdownRenderer(options) {
     }
 
     const raw = marked.parser(tokens, {
+      ...MARKDOWN_OPTIONS,
       renderer: renderer,
-      gfm: true,
-      breaks: false,
     });
     const clean = String(DOMPurify.sanitize(String(raw), SANITIZE_CONFIG));
     const container = document.createElement('div');
